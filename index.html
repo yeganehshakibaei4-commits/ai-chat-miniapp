@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>چت AI</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--tg-theme-bg-color, #1a1a1a);
+      color: var(--tg-theme-text-color, #ffffff);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 12px 16px;
+      background: var(--tg-theme-secondary-bg-color, #2a2a2a);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #333;
+    }
+    .model-select {
+      background: var(--tg-theme-button-color, #2481cc);
+      color: var(--tg-theme-button-text-color, #fff);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    .user {
+      align-self: flex-start;
+      background: var(--tg-theme-button-color, #2481cc);
+      color: white;
+    }
+    .ai {
+      align-self: flex-end;
+      background: var(--tg-theme-secondary-bg-color, #2a2a2a);
+    }
+    .input-area {
+      padding: 12px 16px;
+      background: var(--tg-theme-secondary-bg-color, #2a2a2a);
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 24px;
+      background: var(--tg-theme-bg-color, #1a1a1a);
+      color: var(--tg-theme-text-color, #fff);
+      font-size: 16px;
+    }
+    button.send {
+      background: var(--tg-theme-button-color, #2481cc);
+      color: white;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>چت هوش مصنوعی</strong>
+    <select class="model-select" id="model">
+      <option value="gpt-4o">GPT-4o</option>
+      <option value="gemini">Gemini</option>
+      <option value="claude">Claude</option>
+      <option value="grok">Grok</option>
+    </select>
+  </header>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input-area">
+    <input id="input" placeholder="پیامت را بنویس..." />
+    <button class="send" onclick="sendMessage()">➤</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+    const modelSelect = document.getElementById("model");
+
+    const responses = {
+      "gpt-4o": "سلام! من GPT-4o هستم. چطور می‌تونم کمکت کنم؟",
+      "gemini": "درود! من Gemini هستم. سؤالت چیه؟",
+      "claude": "سلام، من Claude هستم. آماده پاسخگویی‌ام.",
+      "grok": "هی! من Grok هستم. بگو ببینم چی می‌خوای."
+    };
+
+    function addMessage(text, isUser) {
+      const div = document.createElement("div");
+      div.className = "message " + (isUser ? "user" : "ai");
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, true);
+      input.value = "";
+
+      const model = modelSelect.value;
+      setTimeout(() => {
+        const reply = responses[model] + "\n\n(پاسخ شبیه‌سازی‌شده برای مدل " + model + ")";
+        addMessage(reply, false);
+      }, 600);
+    }
+
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    // پیام خوش‌آمد
+    setTimeout(() => {
+      addMessage("سلام! یک مدل انتخاب کن و شروع به چت کن.", false);
+    }, 300);
+  </script>
+</body>
+</html>
